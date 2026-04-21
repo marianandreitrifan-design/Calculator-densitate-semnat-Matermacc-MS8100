@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#8B0000">
+<title>Calculator semințe — Matermacc MS 8100</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red:        #B22222;
+  --red-dark:   #8B0000;
+  --red-darker: #5C0000;
+  --yellow:     #F4C430;
+  --yellow-dk:  #D4A520;
+  --cream:      #FFF4E0;
+  --cream-dk:   #F5E8CC;
+  --ink:        #1a1a1a;
+  --ink-soft:   #444;
+  --bg:         #F5F3ED;
+  --white:      #FFFFFF;
+  --line:       #D4CFC4;
+  --shadow:     rgba(30, 20, 10, 0.12);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body { min-height: 100%; }
+
+body {
+  font-family: 'DM Sans', -apple-system, sans-serif;
+  background: var(--bg);
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(139,0,0,0.015) 40px, rgba(139,0,0,0.015) 41px),
+    repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(139,0,0,0.015) 40px, rgba(139,0,0,0.015) 41px);
+  color: var(--ink);
+  line-height: 1.5;
+  padding: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.container {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+/* --------- HEADER --------- */
+header {
+  background: linear-gradient(135deg, var(--red-dark) 0%, var(--red-darker) 100%);
+  color: var(--white);
+  padding: 22px 24px 20px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 6px 20px var(--shadow);
+}
+header::before {
+  content: '';
+  position: absolute;
+  top: -20px; right: -20px;
+  width: 120px; height: 120px;
+  background: radial-gradient(circle, rgba(244, 196, 48, 0.15) 0%, transparent 70%);
+  pointer-events: none;
+}
+header h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2.2rem;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+header .subtitle {
+  font-size: 0.8rem;
+  opacity: 0.85;
+  letter-spacing: 0.04em;
+  font-weight: 500;
+}
+header .badge {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 4px 10px;
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+}
+
+/* --------- PANEL --------- */
+.panel {
+  background: var(--white);
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 14px;
+  box-shadow: 0 3px 12px var(--shadow);
+  border: 1px solid var(--line);
+}
+
+.field-group { margin-bottom: 18px; }
+.field-group:last-child { margin-bottom: 0; }
+
+.field-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.field-label .tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--cream);
+  color: var(--ink);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  font-weight: 500;
+}
+
+/* --------- BUTTON GROUPS --------- */
+.btn-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
+  gap: 6px;
+}
+.btn-row.btn-a {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.btn-row.btn-b {
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+.btn-row.btn-disc {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+@media (max-width: 480px) {
+  .btn-row.btn-b { grid-template-columns: repeat(4, 1fr); }
+}
+
+.btn {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 12px 6px;
+  border: 2px solid var(--line);
+  background: var(--white);
+  color: var(--ink);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.12s ease;
+  text-align: center;
+  user-select: none;
+}
+.btn:hover:not(:disabled) { border-color: var(--ink-soft); transform: translateY(-1px); }
+.btn:active:not(:disabled) { transform: translateY(0); }
+.btn:disabled {
+  opacity: 0.28;
+  cursor: not-allowed;
+  text-decoration: line-through;
+  background: #FAFAFA;
+}
+
+/* Variants: A (red) */
+.btn.a { border-color: var(--red); color: var(--red-dark); }
+.btn.a.active {
+  background: var(--red);
+  color: var(--white);
+  border-color: var(--red);
+  box-shadow: 0 3px 10px rgba(178, 34, 34, 0.35);
+}
+
+/* Variants: B (yellow) */
+.btn.b {
+  border-color: var(--yellow);
+  color: #7a5d00;
+  background: #FFFDF5;
+}
+.btn.b.active {
+  background: var(--yellow);
+  color: var(--ink);
+  border-color: var(--yellow-dk);
+  box-shadow: 0 3px 10px rgba(212, 165, 32, 0.35);
+}
+
+/* Disc */
+.btn.disc.active {
+  background: var(--ink);
+  color: var(--white);
+  border-color: var(--ink);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+}
+.btn.disc.pepeni-mode {
+  border-color: #3a7d3a;
+  color: #2a5c2a;
+}
+.btn.disc.pepeni-mode.active {
+  background: #3a7d3a;
+  border-color: #3a7d3a;
+  color: var(--white);
+  box-shadow: 0 3px 10px rgba(58, 125, 58, 0.35);
+}
+
+/* --------- DR INPUT --------- */
+.dr-input-wrap {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.dr-input {
+  flex: 1;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 1.1rem;
+  padding: 10px 14px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--ink);
+  text-align: center;
+  -moz-appearance: textfield;
+}
+.dr-input:focus { outline: none; border-color: var(--ink); }
+.dr-input::-webkit-outer-spin-button,
+.dr-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+.dr-presets {
+  display: flex;
+  gap: 5px;
+}
+.dr-preset {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 500;
+  font-size: 0.8rem;
+  padding: 10px 10px;
+  border: 2px solid var(--line);
+  background: var(--white);
+  color: var(--ink-soft);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.12s ease;
+  min-width: 42px;
+}
+.dr-preset.active, .dr-preset:hover {
+  background: var(--ink);
+  color: var(--white);
+  border-color: var(--ink);
+}
+
+/* --------- RESULT CARD --------- */
+.result-card {
+  background: linear-gradient(135deg, #FFFAE8 0%, var(--cream) 100%);
+  border: 2px solid var(--red-dark);
+  border-radius: 12px;
+  padding: 20px 18px;
+  box-shadow: 0 6px 20px rgba(139, 0, 0, 0.18);
+  position: relative;
+  overflow: hidden;
+}
+.result-card::before {
+  content: 'REZULTAT';
+  position: absolute;
+  top: 10px; right: 14px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  color: var(--red-dark);
+  opacity: 0.6;
+}
+
+.result-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px dashed rgba(139, 0, 0, 0.25);
+}
+.result-row:last-child { border-bottom: none; padding-bottom: 0; }
+.result-row:first-child { padding-top: 0; }
+
+.result-row.main { padding: 12px 0 10px; }
+
+.result-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.result-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.result-row.main .result-value {
+  font-size: 2.4rem;
+  color: var(--red-dark);
+  line-height: 1;
+}
+.result-row.main .result-value.dimmed { color: #aaa; font-size: 1.8rem; }
+
+.result-unit {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+  margin-left: 6px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* --------- STATUS / MESSAGE --------- */
+.message {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  display: none;
+}
+.message.visible { display: block; }
+.message.info {
+  background: #EAF4EE;
+  color: #1F5932;
+  border-left: 4px solid #3a7d3a;
+}
+.message.warn {
+  background: #FFF3E0;
+  color: #8B5000;
+  border-left: 4px solid #E08A00;
+}
+.message.error {
+  background: #FDECEC;
+  color: #8B0000;
+  border-left: 4px solid var(--red);
+}
+
+/* --------- FORMULA FOOTER --------- */
+.formula-box {
+  background: var(--white);
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-top: 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+.formula-box b { color: var(--red-dark); }
+
+footer {
+  text-align: center;
+  margin-top: 18px;
+  padding: 10px;
+  font-size: 0.7rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.05em;
+  opacity: 0.7;
+}
+
+/* Compact on small screens */
+@media (max-width: 380px) {
+  header h1 { font-size: 1.8rem; }
+  .btn { padding: 10px 4px; font-size: 0.85rem; }
+  .result-row.main .result-value { font-size: 2rem; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>CALCULATOR SEMINȚE</h1>
+    <div class="subtitle">Matermacc MS 8100 · Schema TC</div>
+    <span class="badge">circumferință roată: 165 cm</span>
+  </header>
+
+  <!-- PARAMETRI -->
+  <div class="panel">
+
+    <!-- Disc -->
+    <div class="field-group">
+      <div class="field-label">
+        <span>① Disc semințe</span>
+        <span class="tag" id="disc-tag">24 găuri</span>
+      </div>
+      <div class="btn-row btn-disc" id="disc-group">
+        <button class="btn disc" data-value="12">12</button>
+        <button class="btn disc" data-value="18">18</button>
+        <button class="btn disc active" data-value="24">24</button>
+        <button class="btn disc" data-value="36">36</button>
+        <button class="btn disc" data-value="48">48</button>
+        <button class="btn disc" data-value="60">60</button>
+        <button class="btn disc" data-value="72">72</button>
+        <button class="btn disc pepeni-mode" data-value="9">9 ★</button>
+      </div>
+    </div>
+
+    <!-- dr -->
+    <div class="field-group">
+      <div class="field-label">
+        <span>② Distanța între rânduri</span>
+        <span class="tag">cm</span>
+      </div>
+      <div class="dr-input-wrap">
+        <input type="number" class="dr-input" id="dr-input" value="70" min="20" max="300" step="5">
+        <div class="dr-presets">
+          <button class="dr-preset" data-value="45">45</button>
+          <button class="dr-preset active" data-value="70">70</button>
+          <button class="dr-preset" data-value="140">140</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- A -->
+    <div class="field-group">
+      <div class="field-label">
+        <span>③ Roata <strong style="color:var(--red-dark)">A</strong> (roșu)</span>
+        <span class="tag" id="a-tag">—</span>
+      </div>
+      <div class="btn-row btn-a" id="a-group">
+        <button class="btn a" data-value="12">12</button>
+        <button class="btn a" data-value="17">17</button>
+        <button class="btn a" data-value="22">22</button>
+      </div>
+    </div>
+
+    <!-- B -->
+    <div class="field-group">
+      <div class="field-label">
+        <span>④ Roata <strong style="color:#a08000">B</strong> (galben)</span>
+        <span class="tag" id="b-tag">—</span>
+      </div>
+      <div class="btn-row btn-b" id="b-group">
+        <button class="btn b" data-value="17">17</button>
+        <button class="btn b" data-value="18">18</button>
+        <button class="btn b" data-value="19">19</button>
+        <button class="btn b" data-value="20">20</button>
+        <button class="btn b" data-value="21">21</button>
+        <button class="btn b" data-value="22">22</button>
+        <button class="btn b" data-value="23">23</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- REZULTAT -->
+  <div class="result-card">
+    <div class="result-row main">
+      <span class="result-label">Sămânță</span>
+      <div>
+        <span class="result-value dimmed" id="density-result">—</span>
+        <span class="result-unit">sem/ha</span>
+      </div>
+    </div>
+    <div class="result-row">
+      <span class="result-label">Distanța pe rând (dp)</span>
+      <div>
+        <span class="result-value" id="dp-result" style="font-size:1.2rem">—</span>
+        <span class="result-unit">cm</span>
+      </div>
+    </div>
+    <div class="result-row">
+      <span class="result-label">Raport A:B</span>
+      <div>
+        <span class="result-value" id="ratio-result" style="font-size:1.1rem">—</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="message" id="message"></div>
+
+  <!-- FORMULA -->
+  <div class="formula-box">
+    <div><b>D</b> = 100.000.000 / (dr × dp)</div>
+    <div style="margin-top:4px; font-size:0.72rem;">dp real = dp<sub>col.12</sub> × 12 / nr. găuri &nbsp; · &nbsp; ★ disc 9: dp = dp<sub>col.18</sub> × 2</div>
+  </div>
+
+  <footer>Schema TC · configurație A/B din cutia de viteze · valori teoretice</footer>
+</div>
+
+<script>
+// Tabel de referință - coloana 12 găuri (valorile din tabelul fizic al semănătorii)
+const tableCol12 = {
+  "22_17": 22.1, "22_18": 23.4, "22_19": 24.7, "22_20": 26.0, "22_21": 27.3, "22_22": 28.5,
+  "17_18": 30.2, "17_19": 31.9, "17_20": 33.6, "17_21": 35.3, "17_22": 36.9, "17_23": 38.6,
+  "12_17": 40.4, "12_18": 42.8, "12_19": 45.2, "12_20": 47.6, "12_21": 50.0, "12_22": 52.3, "12_23": 54.7
+};
+
+// State
+const state = { disc: 24, dr: 70, A: null, B: null };
+
+// Formatters
+const fmtInt = new Intl.NumberFormat('ro-RO');
+
+// --- Element refs ---
+const discGroup = document.getElementById('disc-group');
+const aGroup = document.getElementById('a-group');
+const bGroup = document.getElementById('b-group');
+const drInput = document.getElementById('dr-input');
+const drPresets = document.querySelectorAll('.dr-preset');
+const discTag = document.getElementById('disc-tag');
+const aTag = document.getElementById('a-tag');
+const bTag = document.getElementById('b-tag');
+const dpResult = document.getElementById('dp-result');
+const densityResult = document.getElementById('density-result');
+const ratioResult = document.getElementById('ratio-result');
+const message = document.getElementById('message');
+
+// --- Event handlers ---
+
+// Disc selection
+discGroup.addEventListener('click', (e) => {
+  const btn = e.target.closest('.btn.disc');
+  if (!btn) return;
+  const v = parseInt(btn.dataset.value);
+  state.disc = v;
+  discGroup.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  discTag.textContent = v === 9 ? '9 găuri · pepeni' : v + ' găuri';
+  update();
+});
+
+// A selection
+aGroup.addEventListener('click', (e) => {
+  const btn = e.target.closest('.btn.a');
+  if (!btn || btn.disabled) return;
+  const v = parseInt(btn.dataset.value);
+  state.A = v;
+  aGroup.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  aTag.textContent = 'A = ' + v;
+  updateBAvailability();
+  update();
+});
+
+// B selection
+bGroup.addEventListener('click', (e) => {
+  const btn = e.target.closest('.btn.b');
+  if (!btn || btn.disabled) return;
+  const v = parseInt(btn.dataset.value);
+  state.B = v;
+  bGroup.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  bTag.textContent = 'B = ' + v;
+  update();
+});
+
+// dr input
+drInput.addEventListener('input', (e) => {
+  const v = parseFloat(e.target.value);
+  if (v && v > 0) {
+    state.dr = v;
+    // Update preset highlighting
+    drPresets.forEach(p => {
+      p.classList.toggle('active', parseFloat(p.dataset.value) === v);
+    });
+    update();
+  }
+});
+
+// dr presets
+drPresets.forEach(preset => {
+  preset.addEventListener('click', () => {
+    const v = parseFloat(preset.dataset.value);
+    state.dr = v;
+    drInput.value = v;
+    drPresets.forEach(p => p.classList.remove('active'));
+    preset.classList.add('active');
+    update();
+  });
+});
+
+// --- Availability: disable B options based on A ---
+function updateBAvailability() {
+  if (!state.A) return;
+  bGroup.querySelectorAll('.btn.b').forEach(btn => {
+    const B = parseInt(btn.dataset.value);
+    const key = state.A + '_' + B;
+    const valid = tableCol12.hasOwnProperty(key);
+    btn.disabled = !valid;
+    if (!valid && state.B === B) {
+      // reset if current B is not valid with new A
+      btn.classList.remove('active');
+      state.B = null;
+      bTag.textContent = '—';
+    }
+  });
+}
+
+// --- Calculation ---
+function calculate() {
+  if (!state.A || !state.B) return { valid: false, reason: 'incomplete' };
+  const key = state.A + '_' + state.B;
+  const dpCol12 = tableCol12[key];
+  if (!dpCol12) return { valid: false, reason: 'invalid_combo' };
+  if (!state.dr || state.dr <= 0) return { valid: false, reason: 'bad_dr' };
+
+  const dp = dpCol12 * 12 / state.disc;
+  const density = 100000000 / (state.dr * dp);
+  return {
+    valid: true,
+    dp: dp,
+    dpCol12: dpCol12,
+    density: Math.round(density)
+  };
+}
+
+// --- Update display ---
+function update() {
+  const r = calculate();
+  
+  // Ratio display
+  if (state.A && state.B) {
+    ratioResult.textContent = state.A + ' : ' + state.B;
+  } else {
+    ratioResult.textContent = '—';
+  }
+
+  if (r.valid) {
+    dpResult.textContent = r.dp.toFixed(1);
+    densityResult.textContent = fmtInt.format(r.density);
+    densityResult.classList.remove('dimmed');
+    
+    // Show info message for disc 9
+    if (state.disc === 9) {
+      showMessage(
+        'Disc 9 găuri: valoarea dp afișată = ' + r.dpCol12 + ' × 12/9 = ' + r.dp.toFixed(1) + ' cm (= dp col. 18 × 2)',
+        'info'
+      );
+    } else {
+      hideMessage();
+    }
+  } else {
+    dpResult.textContent = '—';
+    densityResult.textContent = '—';
+    densityResult.classList.add('dimmed');
+    
+    if (r.reason === 'invalid_combo') {
+      showMessage('Combinația A=' + state.A + ' / B=' + state.B + ' nu există în tabel. Încearcă altă combinație.', 'error');
+    } else if (r.reason === 'incomplete') {
+      const missing = [];
+      if (!state.A) missing.push('A');
+      if (!state.B) missing.push('B');
+      showMessage('Selectează ' + missing.join(' și ') + ' pentru a calcula.', 'warn');
+    } else {
+      hideMessage();
+    }
+  }
+}
+
+function showMessage(text, type) {
+  message.textContent = text;
+  message.className = 'message visible ' + type;
+}
+function hideMessage() {
+  message.className = 'message';
+}
+
+// --- Initial display ---
+update();
+</script>
+</body>
+</html>
